@@ -8,13 +8,14 @@
 <style>
 :root{--bg:#EDF0F4;--card:#fff;--ink:#14202E;--mut:#58657A;--line:#DEE3EA;--tile:#F1F4F8;--navy:#224E7A;--deep:#173A5E;--acc:#1E5C99;--amber:#F59E00;--btn:#1F4C78;--okb:#D9F4E4;--ok:#0B6B35;--errb:#FDECEA;--err:#B3261E;--inp:#B4BDCB;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1118;--card:#141D29;--ink:#EAF0F7;--mut:#A3AFC0;--line:#243142;--tile:#1B2634;--acc:#8FBDEE;--btn:#2B64A0;--okb:#123A25;--ok:#7FE0A8;--errb:#3A1713;--err:#FF9A92;--inp:#445367;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1118;--card:#141D29;--ink:#EAF0F7;--mut:#A3AFC0;--line:#243142;--tile:#1B2634;--acc:#8FBDEE;--btn:#2B64A0;--okb:#123A25;--ok:#7FE0A8;--errb:#3A1713;--err:#FF9A92;--inp:#445367;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 :root{padding-top:env(safe-area-inset-top,0px)}
 body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 h1,h2,.v,.idn,.stat b,.mini b{font-family:"Bricolage Grotesque",Figtree,sans-serif}
 #app{max-width:440px;margin:0 auto;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}#app.adm{max-width:1120px;padding-bottom:0}#app.bare{padding-bottom:24px}
-.hd{color:#fff;padding:22px 20px 28px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 28px),var(--deep);border-bottom:3px solid var(--amber)}
-.hd-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hd{position:relative;color:#fff;padding:22px 20px 28px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 28px),var(--deep);border-bottom:3px solid var(--amber)}
+.hd-top{padding-right:46px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .br{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:10px;flex:none;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 .sn{font:600 15px "Bricolage Grotesque",sans-serif;color:#fff}.sp{font-size:12px;color:#C5D6EA;margin-top:2px}
 .w{font-size:13px;color:#C5D6EA;margin:26px 0 6px}h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}.sub{font-size:14px;color:#C5D6EA;margin:10px 0 0;line-height:1.45}
@@ -64,7 +65,8 @@ textarea{height:96px;padding:10px 14px}input[type=checkbox]{width:22px;height:22
 #load{position:fixed;top:0;left:0;height:3px;width:0;background:var(--amber);z-index:20;transition:width .4s}#load.on{width:70%}
 .splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:70vh;color:var(--mut);font-size:14px}.splash img{width:84px;height:84px;border-radius:18px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{.nv,.bk,.so,.btn,.noprint,.side,#toast{display:none!important}body{background:#fff;color:#000}.c{box-shadow:none!important;border:1px solid #bbb}.hd{background:#fff!important;color:#000!important;border-bottom:2px solid #000}.hd *{color:#000!important}.hero{padding-bottom:16px}.up{margin-top:8px}.sc{overflow:visible}.rt{min-width:0;font-size:10px}.rt .fc{position:static}}
+.tg{position:absolute;top:18px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.tg svg{width:18px;height:18px}
+@media print{.tg{display:none!important}.nv,.bk,.so,.btn,.noprint,.side,#toast{display:none!important}body{background:#fff;color:#000}.c{box-shadow:none!important;border:1px solid #bbb}.hd{background:#fff!important;color:#000!important;border-bottom:2px solid #000}.hd *{color:#000!important}.hero{padding-bottom:16px}.up{margin-top:8px}.sc{overflow:visible}.rt{min-width:0;font-size:10px}.rt .fc{position:static}}
 </style></head><body><div id="load"></div><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
@@ -87,6 +89,13 @@ const fmt=t=>{const[h,m]=t.split(":").map(Number);return(h%12||12)+":"+String(m)
 const opt=(a,s)=>a.map((x,i)=>`<option value="${i}" ${i==s?"selected":""}>${esc(x)}</option>`).join("");
 const ini=n=>String(n||"?").split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+/* Light / dark switch: follows the phone's setting until the person picks one. */
+const sysDark=()=>window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;
+const themeNow=()=>document.documentElement.dataset.theme||(sysDark()?"dark":"light");
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',MOON='<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
+const themeBtn=()=>{const d=themeNow()=="dark";return `<button class="tg" data-a="theme" aria-label="${d?"Switch to light mode":"Switch to dark mode"}" title="${d?"Light mode":"Dark mode"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?SUN:MOON}</svg></button>`};
+function setTheme(t){document.documentElement.dataset.theme=t;lsSet("sbs_theme",t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t=="dark"?"#0B1118":"#173A5E";$$(".tg").forEach(b=>b.outerHTML=themeBtn())}
+{const t=lsGet("sbs_theme");if(t=="dark"||t=="light")document.documentElement.dataset.theme=t}
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),3200)}
 let busyN=0;const busy=d=>{busyN=Math.max(0,busyN+d);$("#load").classList.toggle("on",busyN>0)};
 
@@ -123,7 +132,7 @@ const ST={role:null,tab:"student",stu:null,adm:null,photo:null,photos:null,note:
 const AS={};            // admin screen memory (forms, filters, upload in progress)
 let cur={n:"login",a:{}};
 const PUBLIC=new Set(["login","activate","apply","applied"]);
-function app(h,mode){const a=$("#app");a.className=mode||"";a.innerHTML=h;window.scrollTo(0,0)}
+function app(h,mode){const a=$("#app");a.className=mode||"";a.innerHTML=h;const hd=a.querySelector(".hd");if(hd&&!hd.querySelector(".tg"))hd.insertAdjacentHTML("beforeend",themeBtn());window.scrollTo(0,0)}
 
 /* ================= Talking to the database ================= */
 async function rpc(fn,args){
@@ -368,6 +377,7 @@ function saveSheet(rows,name){if(!window.XLSX){toast("The spreadsheet tools didn
 /* ================= Actions (taps) ================= */
 const A={
   tab:d=>{ST.tab=d.v;render()},
+  theme:()=>setTheme(themeNow()=='dark'?'light':'dark'),
   goto:d=>{if(d.v=="activate"){go("activate",{mode:d.mode});return}if(d.v=="regform")AS.pick=[];if(d.v=="st")delete AS.imp;go(d.v,d.add?{add:1}:{})},
   signout:()=>signOut(),
   retry:()=>boot(),
